@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Lamps on Loan · 借灯渡</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--ink:#1d1620;--night:#20264d;--paper:#ebe3d0;--bone:#f1ece0;--red:#c5342c;--lamp:#ffdf7e}
+*{box-sizing:border-box}body{margin:0;background:var(--night);color:var(--bone);font:16px/1.5 Georgia,"Songti SC",serif}
+header{padding:28px 28px 18px;max-width:1500px;margin:auto}h1{font-size:40px;line-height:1.1;margin:0 0 8px}p{margin:0;max-width:64ch}
+a{color:var(--lamp)}main{display:grid;grid-template-columns:minmax(340px,460px) 1fr;gap:24px;max-width:1500px;margin:auto;padding:0 28px 60px}
+#stage{position:sticky;top:20px;align-self:start}#big{width:100%;aspect-ratio:1;display:block;background:var(--ink);border:3px solid var(--ink);cursor:grab;touch-action:none}
+#big:active{cursor:grabbing}h2{font-size:24px;margin:14px 0 2px}#facts{color:#cfdcb8}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}button{font:inherit;font-size:14px;background:none;color:var(--bone);border:2px solid #69479a;padding:3px 10px;cursor:pointer}
+button[aria-pressed=true]{background:var(--lamp);border-color:var(--lamp);color:var(--ink)}button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+pre{background:var(--ink);padding:10px;overflow:auto;font-size:13px;margin:10px 0 0}
+#find{display:block;width:100%;font:inherit;background:var(--ink);color:var(--bone);border:2px solid #69479a;padding:8px 12px;margin-top:4px}#find:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}#count{margin-bottom:10px;color:#cfdcb8}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+section{min-width:0}.card{display:flex;flex-direction:column;justify-content:flex-start;padding:0 0 8px;text-align:left;border:3px solid var(--ink);background:var(--ink);line-height:1.25}.card[aria-pressed=true]{border-color:var(--lamp);background:var(--ink);color:var(--bone)}
+.card img{width:100%;aspect-ratio:1;display:block;margin-bottom:7px}.card span{display:block;padding:0 9px;font-size:14px}.card small{color:#a694c8;font-size:13px}
+@media(max-width:820px){main{grid-template-columns:1fr}#stage{position:static}header,main{padding-left:16px;padding-right:16px}}
+</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<header><h1>Lamps on Loan 借灯渡</h1><p>One night a year the river runs backwards, and a market lends lamps to lost souls. The deposit is your shadow. Every piece here is a real-size GLB you can put in a film. <a href="/examples/first-loan/">Watch the example film</a>.</p></header>
+<main><section id="stage"><canvas id="big" width="900" height="900"></canvas><h2 id="name"></h2><div id="facts"></div><div class="row" id="moves"></div><div class="row" id="faces"></div><div class="row" id="parts"></div><pre id="code"></pre></section>
+<section><label for="find">Find a piece</label><input id="find" type="search" placeholder="lantern, 灯, door"><div class="row" id="sets"></div><div class="row" id="kinds"></div><p id="count" aria-live="polite"></p><div id="grid"></div></section></main>
+<script type="module">
+import { openWorld, THREE } from '/src/world.js';
+const $ = (id) => document.getElementById(id), world = await openWorld(), size = 900;
+const printer = await world.printer(document.createElement('canvas'), size, size), camera = new THREE.PerspectiveCamera(30, 1, 0.05, 900);
+const box = new THREE.Box3(), mid = new THREE.Vector3(), dim = new THREE.Vector3();
+async function room(id) {
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#46507e');
+  const piece = await world.add(scene, id); piece.move?.('idle', 0);
+  scene.updateMatrixWorld(true); box.setFromObject(piece.body); box.getCenter(mid); box.getSize(dim);
+  return { scene, piece, mid: mid.clone(), reach: Math.max(0.1, dim.length() / 2) };
+}
+function shoot(r, turn, tip = 0.22) {
+  const far = r.reach / Math.sin(THREE.MathUtils.degToRad(15)) * 0.98;
+  camera.position.set(r.mid.x + Math.sin(turn) * Math.cos(tip) * far, r.mid.y + Math.sin(tip) * far, r.mid.z + Math.cos(turn) * Math.cos(tip) * far);
+  camera.near = far / 100; camera.far = far * 4; camera.updateProjectionMatrix(); camera.lookAt(r.mid); printer.draw(r.scene, camera);
+}
+let now = null, turn = 0.5, tip = 0.22, move = 'idle', face = 'neutral', part = '', asked = 0;
+const closed = (p, n) => { const [a, b] = p.joints.find((j) => j.name === n).range; return a < 0 && b > 0 ? -a / (b - a) : 0; };   // a tail rests in the middle of its swing
+const big = $('big').getContext('2d');
+function buttons(el, names, get, set) { el.replaceChildren(...(names || []).map((n) => { const b = document.createElement('button'); b.textContent = n; b.setAttribute('aria-pressed', n === get()); b.onclick = () => { set(n); buttons(el, names, get, set); }; return b; })); }
+async function open(id) {
+  const mine = ++asked, r = await room(id); if (mine !== asked) return;
+  now = r; move = 'idle'; face = 'neutral'; part = ''; const p = r.piece.row;
+  $('name').textContent = `${p.name} ${p.name_zh || ''}`; $('facts').textContent = `${p.kind} · ${p.size_m.map((n) => +n.toFixed(2)).join(' × ')} m · ${(p.bytes / 1024).toFixed(0)} KB`;
+  buttons($('moves'), r.piece.moves, () => move, (m) => { move = m; }); buttons($('faces'), p.faces && Object.keys(p.faces), () => face, (f) => { face = f; r.piece.face(f); });
+  r.open = {}; buttons($('parts'), r.piece.parts, () => part, (n) => { part = n; r.open[n] = !r.open[n]; r.piece.part(n, r.open[n] ? 1 : closed(p, n)); });
+  $('code').textContent = `const it = await world.add(scene, '${id}', { at: [0, 0, 0], turn: 0 });` + (r.piece.move ? `\nit.move('idle', t);` : '');
+  document.querySelectorAll('.card').forEach((c) => c.setAttribute('aria-pressed', c.dataset.id === id));
+}
+let from = null; $('big').onpointerdown = (e) => { from = [e.clientX, e.clientY, turn, tip]; $('big').setPointerCapture(e.pointerId); };
+$('big').onpointermove = (e) => { if (from) { turn = from[2] - (e.clientX - from[0]) * 0.01; tip = Math.min(1.4, Math.max(-0.3, from[3] + (e.clientY - from[1]) * 0.01)); } }; $('big').onpointerup = $('big').onpointercancel = () => { from = null; };
+const uniq = (k) => ['all', ...new Set(world.pieces.map((p) => p[k]))]; let kind = 'all', set = 'all';
+const cards = world.pieces.map((p) => {
+  const b = document.createElement('button'), c = new Image(160, 160), n = document.createElement('span'), z = document.createElement('small');
+  b.className = 'card'; b.dataset.id = p.id; b.onclick = () => open(p.id); c.loading = 'lazy'; c.alt = ''; c.src = '/assets/' + p.preview; n.textContent = p.name; z.textContent = p.name_zh || ''; n.append(document.createElement('br'), z); b.append(c, n);
+  return { b, p, words: [p.id, p.name, p.name_zh, ...(p.tags || [])].join(' ').toLowerCase() };
+});
+$('grid').append(...cards.map((c) => c.b));
+function sift() {
+  const q = $('find').value.trim().toLowerCase(); let n = 0;
+  for (const { b, p, words } of cards) { const show = (kind === 'all' || p.kind === kind) && (set === 'all' || p.set === set) && words.includes(q); b.style.display = show ? '' : 'none'; n += show; }
+  $('count').textContent = n ? `${n} pieces` : 'Nothing here by that name. Try a shorter word.';
+}
+buttons($('sets'), uniq('set'), () => set, (v) => { set = v; sift(); }); buttons($('kinds'), uniq('kind'), () => kind, (v) => { kind = v; sift(); });
+$('find').oninput = sift; sift();
+await open('loan_house');
+(function play(ms) { if (now) { now.piece.move?.(move, ms / 1000); shoot(now, turn, tip); big.drawImage(printer.gl.domElement, 0, 0); } requestAnimationFrame(play); })(0);
+window.galleryReady = true;
+</script></html>

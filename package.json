@@ -1,0 +1,15 @@
+{
+  "name": "lamps-on-loan",
+  "version": "0.0.1",
+  "private": true,
+  "description": "A woodblock-print night world for code-made films: 818 pieces, one look, one command to an MP4.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "check": "node scripts/check.mjs",
+    "render": "node scripts/render.mjs"
+  },
+  "dependencies": { "three": "^0.188.0" },
+  "devDependencies": { "playwright": "^1.66.1" }
+}

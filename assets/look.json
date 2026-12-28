@@ -1,0 +1,13 @@
+{
+ "colours": {"ink":"#1d1620","night":"#20264d","sea":"#2d5f86","teal":"#5f9a98","mint":"#9fd0ae","celadon":"#cfdcb8","vermilion":"#c5342c","deep_red":"#7d1f2a","wine":"#541a2c","purple":"#69479a","lilac":"#a694c8","pink":"#e58a86","ochre":"#caa23a","persimmon":"#e0662e","paper":"#ebe3d0","bone":"#f1ece0","lamp_yellow":"#ffdf7e"},
+ "sky": {"top":"#161a3a","bottom":"#eba08c","piece":"night_sky","far":[{"piece":"comb_mountains","at":40,"count":9},{"piece":"overdue_moon","at":34,"up":6}]},
+ "ground": "#46507e",
+ "light": {"mode":"flat","shadow":0},
+ "line": {"colour":"#1d1620","width":0,"strength":0,"inner":0,"wobble":0,"baked":true,"material":"ink_line"},
+ "paper": {"file":"textures/paper.jpg","strength":1.0,"tint":"#fffaf0","worn_file":"textures/wear.jpg","worn_strength":0.5,"gain":1.13,"tall_file":"textures/paper_tall.jpg","tall_worn_file":"textures/wear_tall.jpg","how":"picture = picture x paper x 1.13 + worn x worn_strength x (1 - picture)"},
+ "fog": {"colour":"#5a4590","near":26,"far":75,"most":0.5},
+ "drawings_per_second": 10,
+ "grain": 0, "fade": 0.5,
+ "draw_scale": 2,
+ "lamp_glow": {"piece": "glow", "size": 1.9, "back": 0.3, "strength": 1.0}
+}
