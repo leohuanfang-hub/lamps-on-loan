@@ -1,7 +1,5 @@
 # Lamps on Loan 借灯渡
 
-> **Private draft. Not published. The licence is not decided.**
-
 A woodblock-print world for films made with code. 818 pieces drawn in one look: a night market where the river runs backwards, and the everyday things around it. The rules of the look, and one command that turns a page of JavaScript into an MP4.
 
 ![The night market](assets/hero.jpg)
@@ -44,4 +42,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 
-Proposed: code under MIT, assets under CC BY 4.0 with no credit needed in a finished film. See [LICENSE-DRAFT.md](LICENSE-DRAFT.md).
+- **Code and documentation:** [MIT](LICENSE).
+- **Assets** (everything in `assets/`): [CC BY 4.0](LICENSE-ASSETS.md). Commercial use is fine. A finished film, picture or game needs no credit. If you pass on the files themselves, credit "Lamps on Loan by Makmok" and link here.
